@@ -1,0 +1,39 @@
+services:
+  osrm-backend:
+    image: osrm/osrm-backend:latest
+    container_name: osrm-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/data
+    command: >
+      bash -c "
+      if [ ! -f /data/map.osrm ]; then
+        echo 'No processed map data found. Please run the data preparation steps first.'
+        echo 'See README.md for instructions on how to download and process map data.'
+        exit 1
+      fi;
+      osrm-routed --algorithm mld /data/map.osrm
+      "
+    restart: unless-stopped
+
+  # Optional: OSRM Frontend (web interface) osrm-routed --algorithm mld --max-table-size 8000 /data/map.osrm
+  osrm-frontend:
+    image: osrm/osrm-frontend:latest
+    container_name: osrm-frontend
+    ports:
+      - "9966:9966"
+    environment:
+      - OSRM_BACKEND=${OSRM_BACKEND_URL:-http://osrm-backend:5000}
+    command: >
+      sh -c "
+      sed -i 's|https://api.mapbox.com/v4/mapbox.streets/{z}/{x}/{y}@2x.png?access_token=.*|https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png|g' /src/src/leaflet_options.js &&
+      npm start
+      "
+    depends_on:
+      - osrm-backend
+    restart: unless-stopped
+
+volumes:
+  osrm-data:
+    driver: local

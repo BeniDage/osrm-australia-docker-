@@ -1,0 +1,20 @@
+# OSRM data (generated/large)
+data/
+*.osm.pbf
+*.osrm*
+!data/.gitkeep
+
+# Node/npm (just in case)
+node_modules/
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Env files
+.env
